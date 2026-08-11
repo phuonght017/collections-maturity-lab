@@ -1,0 +1,13 @@
+[project]
+name = "tier1-rules-rollrate"
+version = "0.1.0"
+description = "Tier 1a collections maturity framework — rule engine"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tier1-rules-rollrate"]
+python_files = ["test_*.py"]
+pythonpath = ["tier1-rules-rollrate"]

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giáo án · Bậc 2 — Behavioral Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDE9DC;
+    --paper-soft:#F5F2E8;
+    --ink:#1E2A38;
+    --ink-soft:#4A5566;
+    --navy:#16232E;
+    --navy-soft:#243444;
+    --gold:#A8752C;
+    --gold-soft:#C89A54;
+    --brick:#8B3A2B;
+    --slate:#4C6478;
+    --rule:#CBC4AE;
+    --rule-soft:#DDD7C4;
+    --code-bg:#101B24;
+    --code-ink:#DCE3E8;
+    --code-accent:#E8B463;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Source Sans 3', sans-serif; font-size:17px; line-height:1.65; -webkit-font-smoothing:antialiased;}
+  ::selection{background:var(--gold-soft); color:var(--navy);}
+  a{color:var(--slate);}
+  a:hover{color:var(--brick);}
+  h1,h2,h3{font-family:'Fraunces', serif; color:var(--navy); line-height:1.15; margin:0;}
+  .eyebrow{font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold-soft);}
+
+  .hero{background:var(--navy); color:var(--paper); padding:64px 24px 56px; position:relative; overflow:hidden;}
+  .hero::after{content:""; position:absolute; inset:0; background-image:linear-gradient(var(--navy-soft) 1px, transparent 1px); background-size:100% 42px; opacity:.35; pointer-events:none;}
+  .hero-inner{max-width:900px; margin:0 auto; position:relative; z-index:1;}
+  .hero h1{color:#F6F1E4; font-size:clamp(32px, 5vw, 50px); font-weight:600; margin:14px 0 6px; letter-spacing:-.01em;}
+  .hero .lede{color:#B9C4CE; font-size:18px; max-width:620px; margin-top:10px;}
+  .hero-meta{display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:28px; font-family:'IBM Plex Mono', monospace; font-size:13px; color:#8FA0AD;}
+  .hero-meta strong{color:#D8CCA8; font-weight:500;}
+
+  .toc-wrap{background:var(--paper-soft); border-bottom:1px solid var(--rule);}
+  .toc{max-width:900px; margin:0 auto; padding:18px 24px; display:flex; flex-wrap:wrap; gap:6px 4px; font-family:'IBM Plex Mono', monospace; font-size:12.5px;}
+  .toc a{color:var(--ink-soft); text-decoration:none; padding:6px 12px; border:1px solid var(--rule); border-radius:var(--radius); white-space:nowrap;}
+  .toc a:hover{border-color:var(--gold); color:var(--brick);}
+
+  main{max-width:900px; margin:0 auto; padding:8px 24px 100px;}
+  section.module{padding:56px 0 8px; border-bottom:1px solid var(--rule-soft);}
+  section.module:last-of-type{border-bottom:none;}
+  .module-head{display:flex; gap:18px; align-items:baseline; margin-bottom:22px;}
+  .module-num{font-family:'IBM Plex Mono', monospace; font-size:14px; color:var(--gold); font-weight:600; border:1px solid var(--gold-soft); border-radius:100px; padding:3px 11px; flex-shrink:0;}
+  .module h2{font-size:26px; font-weight:600;}
+  .module .sub{font-size:15px; color:var(--ink-soft); font-style:italic; margin:-14px 0 20px 0;}
+
+  p{margin:0 0 16px;}
+  ul, ol{margin:0 0 16px; padding-left:22px;}
+  li{margin-bottom:6px;}
+  strong{color:var(--navy); font-weight:600;}
+
+  .callout{background:var(--paper-soft); border-left:3px solid var(--gold); padding:14px 18px; margin:20px 0; border-radius:0 var(--radius) var(--radius) 0; font-size:15.5px;}
+  .callout.warn{border-left-color:var(--brick);}
+  .callout .tag{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:6px;}
+  .callout.warn .tag{color:var(--brick);}
+
+  .code-block{background:var(--code-bg); color:var(--code-ink); border-radius:var(--radius); margin:20px 0 24px; overflow:hidden; border:1px solid #223140;}
+  .code-label{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#8FA0AD; padding:9px 16px; border-bottom:1px solid #223140; letter-spacing:.04em; display:flex; justify-content:space-between;}
+  .code-block pre{margin:0; padding:18px 20px 20px; overflow-x:auto; font-family:'IBM Plex Mono', monospace; font-size:13px; line-height:1.6;}
+  .code-block code{color:var(--code-ink);}
+  .tok-com{color:#6E8494;} .tok-kw{color:var(--code-accent);} .tok-str{color:#9FC08A;} .tok-num{color:#D3805A;} .tok-fn{color:#8FBFDE;}
+
+  .data-table{width:100%; border-collapse:collapse; margin:18px 0 24px; font-size:14.5px;}
+  .data-table th{text-align:left; font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); padding:9px 12px; border-bottom:2px solid var(--navy);}
+  .data-table td{padding:11px 12px; border-bottom:1px solid var(--rule-soft); vertical-align:top;}
+  .data-table tr:hover td{background:var(--paper-soft);}
+  .badge{font-family:'IBM Plex Mono', monospace; font-size:11.5px; background:var(--navy); color:var(--paper); padding:2px 8px; border-radius:100px; white-space:nowrap;}
+
+  .ref{padding:14px 0; border-bottom:1px solid var(--rule-soft); display:grid; grid-template-columns:90px 1fr; gap:16px;}
+  .ref:last-child{border-bottom:none;}
+  .ref .kind{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--gold); letter-spacing:.05em; text-transform:uppercase; padding-top:2px;}
+  .ref .kind.blog{color:var(--slate);}
+  .ref .kind.new{color:var(--brick);}
+  .ref .title{font-weight:600; color:var(--navy);}
+  .ref .meta{font-size:13.5px; color:var(--ink-soft); margin-top:2px;}
+
+  .frontier{background:var(--paper-soft); border:1px solid var(--rule); border-radius:var(--radius); padding:14px 18px; margin:12px 0;}
+  .frontier .name{font-weight:600; color:var(--navy); font-size:15px;}
+  .frontier .note{font-size:14px; color:var(--ink-soft); margin-top:3px;}
+
+  footer{background:var(--navy); color:#8FA0AD; text-align:center; padding:34px 24px; font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:.03em;}
+
+  @media (max-width:640px){
+    .hero{padding:44px 18px 40px;}
+    .module-head{flex-direction:column; gap:6px;}
+    .ref{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Giáo án · Collections Maturity Framework — Bậc 2 / 6</span>
+    <h1>Behavioral Scorecard</h1>
+    <p class="lede">Tầng đo lường nền tảng: chấm điểm để ưu tiên và phân khúc, thay vì chỉ dựa vào bucket DPD thô như bậc 1. Đây cũng là nơi phát sinh self-cure model — hạt giống trực tiếp cho uplift/CATE ở bậc 4.</p>
+    <div class="hero-meta">
+      <span>THỜI LƯỢNG · <strong>~4 giờ tự học</strong></span>
+      <span>YÊU CẦU · <strong>logistic regression, pandas, sklearn cơ bản</strong></span>
+      <span>ĐẦU RA · <strong>scorecard pipeline (WoE→điểm) + self-cure model chạy được</strong></span>
+    </div>
+  </div>
+</div>
+
+<div class="toc-wrap">
+  <nav class="toc">
+    <a href="#m0">0 — Phân biệt scorecard</a>
+    <a href="#m1">1 — WoE + Logistic + PDO</a>
+    <a href="#m2">2 — Self-cure model</a>
+    <a href="#m3">3 — Optimize</a>
+    <a href="#m4">4 — Hướng nghiên cứu mới</a>
+    <a href="#refs">Tài liệu</a>
+  </nav>
+</div>
+
+<main>
+
+  <!-- MODULE 0 -->
+  <section class="module" id="m0">
+    <div class="module-head">
+      <span class="module-num">00</span>
+      <h2>Phân biệt các loại scorecard</h2>
+    </div>
+
+    <p>Ba loại scorecard khác nhau về population, input, target — dễ nhầm nếu gộp chung:</p>
+
+    <table class="data-table">
+      <tr><th></th><th>Application</th><th>Behavioral</th><th>Collections/Recovery</th></tr>
+      <tr>
+        <td><strong>Population</strong></td>
+        <td>Người nộp đơn mới (chưa có account)</td>
+        <td>Toàn bộ account đang hoạt động</td>
+        <td>Chỉ account đã delinquent</td>
+      </tr>
+      <tr>
+        <td><strong>Input</strong></td>
+        <td>Bureau data, hồ sơ đơn, nhân khẩu học</td>
+        <td>Lịch sử thanh toán on-us, utilization, tuổi account</td>
+        <td>Behavioral + lịch sử liên hệ (RPC, PTP vỡ từ bậc 1), số lần từng cure</td>
+      </tr>
+      <tr>
+        <td><strong>Target</strong></td>
+        <td>Default 12-24 tháng tới</td>
+        <td>Default/bad trong một horizon xác định</td>
+        <td>Self-cure probability, hoặc recovery amount</td>
+      </tr>
+      <tr>
+        <td><strong>Dùng để</strong></td>
+        <td>Duyệt/từ chối, định giá, hạn mức</td>
+        <td>Quản lý hạn mức, cảnh báo sớm, phân khúc ưu tiên collections</td>
+        <td>Điều phối cường độ can thiệp</td>
+      </tr>
+    </table>
+
+    <div class="callout">
+      <span class="tag">Bậc 2 nằm ở đâu</span>
+      Dùng input kiểu behavioral scorecard, áp trên population đã bị flag bởi rule engine bậc 1, mục tiêu gần collections scorecard nhất — chấm điểm để ưu tiên/phân khúc trong nội bộ tập account đã xấu, thay vì chỉ dùng bucket DPD thô.
+    </div>
+
+    <div class="callout warn">
+      <span class="tag">Nguyên tắc vận hành quan trọng</span>
+      Không áp scorecard cho 100% population ngay từ đầu — giữ lại 20-30% làm random holdout. Đây là hạt giống trực tiếp cho champion/challenger ở bậc 3: nếu áp toàn bộ, sau này không còn baseline sạch để đánh giá hiệu quả thật của model.
+    </div>
+
+    <p><strong>Riêng corporate:</strong> không gọi "scorecard" mà là internal rating model — input chuyển sang tỷ số tài chính, chất lượng quản trị, rủi ro ngành. Có thêm lựa chọn triết lý: <strong>through-the-cycle (TTC)</strong> — ổn định qua chu kỳ kinh tế, dùng cho vốn quy định — vs <strong>point-in-time (PIT)</strong> — phản ánh rủi ro hiện tại, dùng cho pricing/quản trị active.</p>
+  </section>
+
+  <!-- MODULE 1 -->
+  <section class="module" id="m1">
+    <div class="module-head">
+      <span class="module-num">01</span>
+      <h2>WoE + Logistic Regression + PDO</h2>
+    </div>
+    <p class="sub">Chuẩn công nghiệp suốt mấy chục năm — không mạnh nhất, nhưng minh bạch và audit được.</p>
+
+    <p>Quy trình 5 bước: binning → WoE transform → IV để lọc biến → logistic regression trên biến đã WoE → PDO scaling chuyển hệ số thành điểm.</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>woe_iv.py</span><span>Python 3 · pandas, numpy</span></div>
+      <pre><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-kw">def</span> <span class="tok-fn">calculate_woe_iv</span>(df, feature, target, bins=<span class="tok-num">10</span>):
+    <span class="tok-str">"""Tính WoE và IV cho một biến, binning theo quantile."""</span>
+    d = df[[feature, target]].copy()
+    d[<span class="tok-str">"bin"</span>] = pd.qcut(d[feature].rank(method=<span class="tok-str">"first"</span>), q=bins, duplicates=<span class="tok-str">"drop"</span>)
+
+    grouped = d.groupby(<span class="tok-str">"bin"</span>, observed=<span class="tok-kw">True</span>)[target].agg([<span class="tok-str">"count"</span>, <span class="tok-str">"sum"</span>])
+    grouped.columns = [<span class="tok-str">"total"</span>, <span class="tok-str">"bad"</span>]
+    grouped[<span class="tok-str">"good"</span>] = grouped[<span class="tok-str">"total"</span>] - grouped[<span class="tok-str">"bad"</span>]
+
+    total_bad = grouped[<span class="tok-str">"bad"</span>].<span class="tok-fn">sum</span>()
+    total_good = grouped[<span class="tok-str">"good"</span>].<span class="tok-fn">sum</span>()
+    grouped[<span class="tok-str">"pct_bad"</span>]  = grouped[<span class="tok-str">"bad"</span>]  / total_bad
+    grouped[<span class="tok-str">"pct_good"</span>] = grouped[<span class="tok-str">"good"</span>] / total_good
+
+    <span class="tok-com"># Laplace smoothing nhỏ để tránh log(0) khi một bin không có bad/good</span>
+    grouped[<span class="tok-str">"woe"</span>] = np.log((grouped[<span class="tok-str">"pct_good"</span>] + <span class="tok-num">1e-6</span>) / (grouped[<span class="tok-str">"pct_bad"</span>] + <span class="tok-num">1e-6</span>))
+    grouped[<span class="tok-str">"iv"</span>]  = (grouped[<span class="tok-str">"pct_good"</span>] - grouped[<span class="tok-str">"pct_bad"</span>]) * grouped[<span class="tok-str">"woe"</span>]
+
+    <span class="tok-kw">return</span> grouped, grouped[<span class="tok-str">"iv"</span>].<span class="tok-fn">sum</span>()
+
+<span class="tok-com"># Chạy thử trên biến dpd_count_6m -> IV = 0.29 (biến khá mạnh, ngưỡng thường dùng:</span>
+<span class="tok-com"># IV<0.02 loại, 0.02-0.1 yếu, 0.1-0.3 trung bình-mạnh, >0.3 mạnh/nghi leak)</span>
+woe_table, iv = calculate_woe_iv(df, <span class="tok-str">"dpd_count_6m"</span>, <span class="tok-str">"bad"</span>)
+<span class="tok-fn">print</span>(<span class="tok-str">f"IV = {iv:.3f}"</span>)</code></pre>
+    </div>
+
+    <p>Sau khi có WoE, fit logistic regression trên các biến đã transform, rồi chuyển hệ số thành điểm bằng công thức PDO (points-to-double-odds):</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>pdo_scaling.py</span><span>Python 3</span></div>
+      <pre><code><span class="tok-kw">def</span> <span class="tok-fn">pdo_scaling</span>(prob, pdo=<span class="tok-num">20</span>, base_score=<span class="tok-num">600</span>, base_odds=<span class="tok-num">50</span>):
+    <span class="tok-str">"""Chuyển probability dự báo thành điểm scorecard.
+
+    pdo: points-to-double-odds -- điểm tăng thêm khi odds (good:bad) tăng gấp đôi
+    base_score, base_odds: điểm tham chiếu tại một mức odds tham chiếu
+    """</span>
+    odds = prob / (<span class="tok-num">1</span> - prob)
+    factor = pdo / np.log(<span class="tok-num">2</span>)
+    offset = base_score - factor * np.log(base_odds)
+    <span class="tok-kw">return</span> offset + factor * np.log(odds)
+
+<span class="tok-com"># p=0.01 -> 354.5 điểm | p=0.02 -> 374.8 điểm (đúng +20 vì odds tăng gấp đôi)</span>
+<span class="tok-com"># p=0.08 -> 416.7 điểm | p=0.50 -> 487.1 điểm</span>
+<span class="tok-kw">for</span> p <span class="tok-kw">in</span> [<span class="tok-num">0.01</span>, <span class="tok-num">0.02</span>, <span class="tok-num">0.04</span>, <span class="tok-num">0.08</span>]:
+    <span class="tok-fn">print</span>(<span class="tok-str">f"p={p:.2f} -> score={pdo_scaling(p):.1f}"</span>)</code></pre>
+    </div>
+
+    <div class="callout">
+      <span class="tag">Vì sao monotonic binning quan trọng</span>
+      Quan hệ đơn điệu giữa biến và target giúp model ổn định hơn (quan hệ phi-đơn-điệu tạo nhiễu), dễ diễn giải cho stakeholder không chuyên kỹ thuật, và khớp với giả định tuyến tính log-odds của logistic regression. Đây là lý do các thuật toán binning hiện đại (module 3) đều ép ràng buộc monotonic ngay trong bài toán tối ưu.
+    </div>
+  </section>
+
+  <!-- MODULE 2 -->
+  <section class="module" id="m2">
+    <div class="module-head">
+      <span class="module-num">02</span>
+      <h2>Approach phổ biến: Self-cure model</h2>
+    </div>
+    <p class="sub">Model quan trọng nhất bậc 2 — dự báo ai sẽ tự trả mà không cần can thiệp.</p>
+
+    <p>Lý do kinh tế đơn giản: gọi điện tốn tiền cho người vốn dĩ sẽ tự trả là lãng phí nguồn lực. Self-cure model cũng chính là nền móng trực tiếp cho bậc 4 (uplift/CATE) — vì uplift về bản chất là tách "sẽ cure dù có can thiệp hay không" ra khỏi "cure NHỜ can thiệp".</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>self_cure_model.py</span><span>Python 3 · sklearn</span></div>
+      <pre><code><span class="tok-kw">from</span> sklearn.linear_model <span class="tok-kw">import</span> LogisticRegression
+<span class="tok-kw">from</span> sklearn.model_selection <span class="tok-kw">import</span> train_test_split
+<span class="tok-kw">from</span> sklearn.metrics <span class="tok-kw">import</span> roc_auc_score
+
+<span class="tok-com"># Feature điển hình cho self-cure model -- lưu ý ptp_broken_before và</span>
+<span class="tok-com"># contact_attempts đến thẳng từ rule engine bậc 1, prior_cure_count đến</span>
+<span class="tok-com"># từ lịch sử roll-rate của chính account đó</span>
+features = [
+    <span class="tok-str">"bucket"</span>,               <span class="tok-com"># bucket DPD hiện tại</span>
+    <span class="tok-str">"contact_attempts"</span>,     <span class="tok-com"># số lần đã liên hệ tháng này</span>
+    <span class="tok-str">"ptp_broken_before"</span>,    <span class="tok-com"># đã từng vỡ promise-to-pay chưa</span>
+    <span class="tok-str">"prior_cure_count"</span>,     <span class="tok-com"># số lần từng tự cure trong quá khứ</span>
+    <span class="tok-str">"payment_ratio_3m"</span>,     <span class="tok-com"># tỷ lệ tháng trả đủ trong 3 tháng gần nhất</span>
+]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    df[features], df[<span class="tok-str">"self_cure"</span>], test_size=<span class="tok-num">0.25</span>, random_state=<span class="tok-num">42</span>
+)
+
+model = LogisticRegression(max_iter=<span class="tok-num">1000</span>)
+model.fit(X_train, y_train)
+
+pred = model.predict_proba(X_test)[:, <span class="tok-num">1</span>]
+<span class="tok-fn">print</span>(<span class="tok-str">f"AUC: {roc_auc_score(y_test, pred):.3f}"</span>)   <span class="tok-com"># ví dụ: 0.763</span>
+<span class="tok-fn">print</span>(<span class="tok-fn">dict</span>(<span class="tok-fn">zip</span>(features, model.coef_[<span class="tok-num">0</span>].<span class="tok-fn">round</span>(<span class="tok-num">3</span>))))
+<span class="tok-com"># payment_ratio_3m và prior_cure_count có hệ số dương mạnh nhất (dễ tự cure)</span>
+<span class="tok-com"># ptp_broken_before có hệ số âm mạnh nhất (khó tự cure)</span></code></pre>
+    </div>
+
+    <p>Hai biến thể khác cùng họ, chỉ đổi target:</p>
+    <table class="data-table">
+      <tr><th>Model</th><th>Target</th><th>Dùng khi nào</th></tr>
+      <tr>
+        <td><strong>Propensity-to-pay</strong></td>
+        <td>P(trả | đã liên hệ bằng kênh X)</td>
+        <td>Chọn kênh liên hệ tối ưu cho từng account — có điều kiện hoá theo treatment, không giống self-cure (không điều kiện)</td>
+      </tr>
+      <tr>
+        <td><strong>Recovery scoring</strong></td>
+        <td>Recovery amount / recovery rate (liên tục, không nhị phân)</td>
+        <td>Gần LGD modeling hơn PD modeling — thường dùng regression hoặc competing risks model</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- MODULE 3 -->
+  <section class="module" id="m3">
+    <div class="module-head">
+      <span class="module-num">03</span>
+      <h2>Hướng optimize</h2>
+    </div>
+    <p class="sub">Từ binning tối ưu đến ML mạnh hơn nhưng vẫn giữ interpretability.</p>
+
+    <p><strong>1. Binning tối ưu có ràng buộc</strong> — thay vì ChiMerge cũ, dùng mixed-integer programming ép ràng buộc monotonicity trực tiếp trong bài toán tối ưu. Thư viện <code>optbinning</code> nhanh hơn ~17 lần so với cách làm truyền thống trên cùng benchmark.</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>optimal_binning.py</span><span>Python 3 · optbinning</span></div>
+      <pre><code><span class="tok-kw">from</span> optbinning <span class="tok-kw">import</span> BinningProcess, Scorecard
+<span class="tok-kw">from</span> sklearn.linear_model <span class="tok-kw">import</span> LogisticRegression
+
+variable_names = [<span class="tok-str">"dpd_count_6m"</span>, <span class="tok-str">"payment_ratio_3m"</span>, <span class="tok-str">"balance"</span>]
+
+binning_process = BinningProcess(variable_names)
+estimator = LogisticRegression()
+
+scorecard = Scorecard(
+    binning_process=binning_process,
+    estimator=estimator,
+    scaling_method=<span class="tok-str">"pdo_odds"</span>,
+    scaling_method_params={<span class="tok-str">"pdo"</span>: <span class="tok-num">20</span>, <span class="tok-str">"odds"</span>: <span class="tok-num">50</span>, <span class="tok-str">"scorecard_points"</span>: <span class="tok-num">600</span>},
+)
+scorecard.fit(df[variable_names], df[<span class="tok-str">"bad"</span>])
+<span class="tok-com"># scorecard.table() trả về bảng điểm đầy đủ, đã binning tối ưu + monotonic</span></code></pre>
+    </div>
+
+    <p><strong>2. Validation chuẩn ngành</strong> — tối thiểu cần KS statistic, Gini, PSI (Population Stability Index), VIF (đa cộng tuyến), binomial test. PSI đặc biệt quan trọng để theo dõi model có "trôi" theo thời gian không — cùng tinh thần theo dõi transition matrix ổn định (stationary) ở bậc 1.</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>psi.py</span><span>Python 3 · numpy</span></div>
+      <pre><code><span class="tok-kw">def</span> <span class="tok-fn">calculate_psi</span>(expected, actual, bins=<span class="tok-num">10</span>):
+    <span class="tok-str">"""So sánh phân phối score/biến giữa lúc train (expected) và
+    production hiện tại (actual). PSI < 0.1: ổn định. 0.1-0.25: theo dõi.
+    > 0.25: model đã trôi đáng kể, cân nhắc re-train."""</span>
+    breakpoints = np.unique(np.percentile(expected, np.linspace(<span class="tok-num">0</span>, <span class="tok-num">100</span>, bins + <span class="tok-num">1</span>)))
+    breakpoints[<span class="tok-num">0</span>], breakpoints[-<span class="tok-num">1</span>] = -np.inf, np.inf
+
+    expected_pct = np.histogram(expected, breakpoints)[<span class="tok-num">0</span>] / <span class="tok-fn">len</span>(expected)
+    actual_pct   = np.histogram(actual, breakpoints)[<span class="tok-num">0</span>] / <span class="tok-fn">len</span>(actual)
+
+    expected_pct = np.where(expected_pct == <span class="tok-num">0</span>, <span class="tok-num">1e-4</span>, expected_pct)
+    actual_pct   = np.where(actual_pct == <span class="tok-num">0</span>, <span class="tok-num">1e-4</span>, actual_pct)
+
+    <span class="tok-kw">return</span> np.<span class="tok-fn">sum</span>((actual_pct - expected_pct) * np.log(actual_pct / expected_pct))</code></pre>
+    </div>
+
+    <p><strong>3. ML mạnh hơn, vẫn giữ minh bạch</strong> — gradient boosting cho độ chính xác cao hơn logistic regression, nhưng ép <strong>monotonic constraints</strong> ngay khi train để giữ quan hệ biến-rủi ro một chiều dù model phi tuyến, cộng SHAP để giải thích từng dự đoán:</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>monotonic_xgb.py</span><span>Python 3 · xgboost</span></div>
+      <pre><code><span class="tok-kw">import</span> xgboost <span class="tok-kw">as</span> xgb
+
+<span class="tok-com"># thứ tự khớp với feature_names: dpd_count(+), payment_ratio(-), balance(0), ptp_broken(+)</span>
+<span class="tok-com"># (1) = ràng buộc tăng đơn điệu, (-1) = giảm đơn điệu, (0) = không ràng buộc</span>
+params = {
+    <span class="tok-str">"objective"</span>: <span class="tok-str">"binary:logistic"</span>,
+    <span class="tok-str">"monotone_constraints"</span>: <span class="tok-str">"(1,-1,0,1)"</span>,
+    <span class="tok-str">"max_depth"</span>: <span class="tok-num">3</span>,
+    <span class="tok-str">"eta"</span>: <span class="tok-num">0.1</span>,
+}
+model = xgb.train(params, dtrain, num_boost_round=<span class="tok-num">50</span>)
+<span class="tok-com"># dpd_count tăng luôn -> risk tăng; payment_ratio tăng luôn -> risk giảm</span>
+<span class="tok-com"># dù model dùng cây quyết định phi tuyến, quan hệ vẫn nhất quán một chiều</span></code></pre>
+    </div>
+
+    <p>ML model như trên thường được đưa vào như <strong>challenger</strong> thi đấu với scorecard logistic truyền thống (champion) — nối thẳng sang bậc 3.</p>
+  </section>
+
+  <!-- MODULE 4 -->
+  <section class="module" id="m4">
+    <div class="module-head">
+      <span class="module-num">04</span>
+      <h2>Hướng nghiên cứu mới</h2>
+    </div>
+    <p class="sub">Chỉ nêu tên và reference — chưa cần đào sâu ở bậc này.</p>
+
+    <div class="frontier">
+      <div class="name">Competing risks model cho collection scoring</div>
+      <div class="note">Thay vì một target nhị phân "thu hồi được hay không", mô hình hoá nhiều "con đường" thu hồi cạnh tranh nhau (tự trả, trả một phần, tái cấu trúc, mất trắng) như các risk cạnh tranh độc lập. Gần với tư duy causal hơn scorecard truyền thống.</div>
+    </div>
+
+    <div class="frontier">
+      <div class="name">Behavioral archetype segmentation (capacity × readiness)</div>
+      <div class="note">Phân khúc theo 2 trục — khả năng tài chính (capacity to pay) và mức độ sẵn sàng hành động (readiness to act) — thay vì chỉ dùng score/DPD. Góc nhìn bổ sung đáng cân nhắc khi thiết kế treatment ở bậc 3.</div>
+    </div>
+
+    <div class="frontier">
+      <div class="name">Alternative/behavioral digital data cho scoring</div>
+      <div class="note">Dùng tín hiệu hành vi digital (ngoài bureau truyền thống) để chấm điểm — hướng đi đang được các fintech/công ty chấm điểm thay thế thúc đẩy, đặc biệt hữu ích cho phân khúc thiếu lịch sử tín dụng dài.</div>
+    </div>
+  </section>
+
+  <!-- REFS -->
+  <section class="module" id="refs">
+    <div class="module-head">
+      <span class="module-num">·</span>
+      <h2>Tài liệu tham khảo</h2>
+    </div>
+
+    <div class="ref">
+      <span class="kind">Sách nền</span>
+      <div>
+        <div class="title">Naeem Siddiqi — Credit Risk Scorecards</div>
+        <div class="meta">Wiley/SAS. Sách chuẩn ngành cho toàn bộ quy trình WoE/scorecard construction, vẫn là tham chiếu chính dù xuất bản khá lâu.</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind">Paper</span>
+      <div>
+        <div class="title">Mironchyk & Tchistiakov (2017)</div>
+        <div class="meta">"Monotone optimal binning algorithm for credit risk modeling" — nền tảng thuật toán đứng sau optbinning.</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind">Công cụ</span>
+      <div>
+        <div class="title">optbinning (Navas-Palencia)</div>
+        <div class="meta">Thư viện Python cho binning + scorecard construction — có sẵn BinningProcess và Scorecard class, nhanh hơn ~17 lần cách truyền thống.</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind blog">Blog</span>
+      <div>
+        <div class="title">Finalyse — Non-regulatory credit models: Retention and collection models</div>
+        <div class="meta">Hiếm hoi nói thẳng về validation và vận hành collection scorecard, gồm chi tiết holdout population.</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind new">Mới</span>
+      <div>
+        <div class="title">Recovery Risk: Latent Competing Risks Model to Non-performing Loans (arXiv)</div>
+        <div class="meta">Hướng competing risks cho collection scoring — chỉ cần biết tên, chưa cần đào sâu.</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind new">Mới</span>
+      <div>
+        <div class="title">Symend — Behavioral archetype model (capacity × readiness)</div>
+        <div class="meta">Case study phân khúc theo 2 trục thay vì chỉ DPD/score — chỉ cần biết tên, chưa cần đào sâu.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  GIÁO ÁN COLLECTIONS MATURITY FRAMEWORK — BẬC 2/6 · BEHAVIORAL SCORECARD
+</footer>
+
+</body>
+</html>

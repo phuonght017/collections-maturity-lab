@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giáo án · Bậc 1 — Rules + Roll-rate Reporting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDE9DC;
+    --paper-soft:#F5F2E8;
+    --ink:#1E2A38;
+    --ink-soft:#4A5566;
+    --navy:#16232E;
+    --navy-soft:#243444;
+    --gold:#A8752C;
+    --gold-soft:#C89A54;
+    --brick:#8B3A2B;
+    --slate:#4C6478;
+    --rule:#CBC4AE;
+    --rule-soft:#DDD7C4;
+    --code-bg:#101B24;
+    --code-ink:#DCE3E8;
+    --code-accent:#E8B463;
+    --radius:2px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Source Sans 3', sans-serif;
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{background:var(--gold-soft); color:var(--navy);}
+
+  a{color:var(--slate);}
+  a:hover{color:var(--brick);}
+
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    color:var(--navy);
+    line-height:1.15;
+    margin:0;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    background:var(--navy);
+    color:var(--paper);
+    padding:64px 24px 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:linear-gradient(var(--navy-soft) 1px, transparent 1px);
+    background-size:100% 42px;
+    opacity:.35;
+    pointer-events:none;
+  }
+  .hero-inner{
+    max-width:900px;
+    margin:0 auto;
+    position:relative;
+    z-index:1;
+  }
+  .hero h1{
+    color:#F6F1E4;
+    font-size:clamp(32px, 5vw, 50px);
+    font-weight:600;
+    margin:14px 0 6px;
+    letter-spacing:-.01em;
+  }
+  .hero .lede{
+    color:#B9C4CE;
+    font-size:18px;
+    max-width:600px;
+    margin-top:10px;
+  }
+  .hero-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 28px;
+    margin-top:28px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:#8FA0AD;
+  }
+  .hero-meta strong{color:#D8CCA8; font-weight:500;}
+
+  /* matrix visual */
+  .matrix-card{
+    margin-top:36px;
+    background:rgba(246,241,228,.04);
+    border:1px solid rgba(216,204,168,.22);
+    border-radius:var(--radius);
+    padding:20px 22px 22px;
+    max-width:520px;
+  }
+  .matrix-card .cap{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:#8FA0AD;
+    margin-bottom:14px;
+    letter-spacing:.04em;
+  }
+  table.transition{
+    border-collapse:collapse;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    width:100%;
+  }
+  table.transition th{
+    color:#8FA0AD;
+    font-weight:500;
+    text-align:center;
+    padding:5px 4px;
+    font-size:11px;
+  }
+  table.transition td{
+    text-align:center;
+    padding:9px 4px;
+    color:#0E1720;
+    font-weight:600;
+    border:1px solid rgba(16,27,32,.25);
+  }
+  table.transition td.rowlabel{
+    background:transparent;
+    color:#D8CCA8;
+    font-weight:500;
+    border:none;
+    text-align:left;
+    padding-right:8px;
+  }
+  .c1{background:#DCE7C8;}
+  .c2{background:#EBD9A0;}
+  .c3{background:#E3AD6E;}
+  .c4{background:#D3805A;}
+  .c5{background:#B3543E; color:#F6F1E4 !important;}
+  .c0{background:rgba(246,241,228,.05); color:#5C6B77 !important;}
+
+  /* ===== NAV / TOC ===== */
+  .toc-wrap{background:var(--paper-soft); border-bottom:1px solid var(--rule);}
+  .toc{
+    max-width:900px;
+    margin:0 auto;
+    padding:18px 24px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 4px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+  }
+  .toc a{
+    color:var(--ink-soft);
+    text-decoration:none;
+    padding:6px 12px;
+    border:1px solid var(--rule);
+    border-radius:var(--radius);
+    white-space:nowrap;
+  }
+  .toc a:hover{border-color:var(--gold); color:var(--brick);}
+
+  /* ===== MAIN ===== */
+  main{max-width:900px; margin:0 auto; padding:8px 24px 100px;}
+
+  section.module{
+    padding:56px 0 8px;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  section.module:last-of-type{border-bottom:none;}
+
+  .module-head{
+    display:flex;
+    gap:18px;
+    align-items:baseline;
+    margin-bottom:22px;
+  }
+  .module-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    color:var(--gold);
+    font-weight:600;
+    border:1px solid var(--gold-soft);
+    border-radius:100px;
+    padding:3px 11px;
+    flex-shrink:0;
+  }
+  .module h2{
+    font-size:26px;
+    font-weight:600;
+  }
+  .module .sub{
+    font-size:15px;
+    color:var(--ink-soft);
+    font-style:italic;
+    margin:-14px 0 20px 0;
+  }
+
+  p{margin:0 0 16px;}
+  ul, ol{margin:0 0 16px; padding-left:22px;}
+  li{margin-bottom:6px;}
+
+  strong{color:var(--navy); font-weight:600;}
+
+  .callout{
+    background:var(--paper-soft);
+    border-left:3px solid var(--gold);
+    padding:14px 18px;
+    margin:20px 0;
+    border-radius:0 var(--radius) var(--radius) 0;
+    font-size:15.5px;
+  }
+  .callout.warn{border-left-color:var(--brick);}
+  .callout .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:block;
+    margin-bottom:6px;
+  }
+  .callout.warn .tag{color:var(--brick);}
+
+  /* code */
+  .code-block{
+    background:var(--code-bg);
+    color:var(--code-ink);
+    border-radius:var(--radius);
+    margin:20px 0 24px;
+    overflow:hidden;
+    border:1px solid #223140;
+  }
+  .code-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:#8FA0AD;
+    padding:9px 16px;
+    border-bottom:1px solid #223140;
+    letter-spacing:.04em;
+    display:flex;
+    justify-content:space-between;
+  }
+  .code-block pre{
+    margin:0;
+    padding:18px 20px 20px;
+    overflow-x:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.2px;
+    line-height:1.6;
+  }
+  .code-block code{color:var(--code-ink);}
+  .tok-com{color:#6E8494;}
+  .tok-kw{color:var(--code-accent);}
+  .tok-str{color:#9FC08A;}
+  .tok-num{color:#D3805A;}
+  .tok-fn{color:#8FBFDE;}
+
+  /* tables */
+  .data-table{
+    width:100%;
+    border-collapse:collapse;
+    margin:18px 0 24px;
+    font-size:14.5px;
+  }
+  .data-table th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:9px 12px;
+    border-bottom:2px solid var(--navy);
+  }
+  .data-table td{
+    padding:11px 12px;
+    border-bottom:1px solid var(--rule-soft);
+    vertical-align:top;
+  }
+  .data-table tr:hover td{background:var(--paper-soft);}
+  .badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    background:var(--navy);
+    color:var(--paper);
+    padding:2px 8px;
+    border-radius:100px;
+    white-space:nowrap;
+  }
+
+  /* exercises */
+  .exercise{
+    background:var(--paper-soft);
+    border:1px solid var(--rule);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    margin:14px 0;
+  }
+  .exercise .exnum{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--brick);
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.04em;
+  }
+  .exercise p:last-child{margin-bottom:0;}
+
+  /* refs */
+  .ref{
+    padding:14px 0;
+    border-bottom:1px solid var(--rule-soft);
+    display:grid;
+    grid-template-columns:90px 1fr;
+    gap:16px;
+  }
+  .ref:last-child{border-bottom:none;}
+  .ref .kind{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--gold);
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding-top:2px;
+  }
+  .ref .kind.blog{color:var(--slate);}
+  .ref .title{font-weight:600; color:var(--navy);}
+  .ref .meta{font-size:13.5px; color:var(--ink-soft); margin-top:2px;}
+
+  footer{
+    background:var(--navy);
+    color:#8FA0AD;
+    text-align:center;
+    padding:34px 24px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.03em;
+  }
+
+  @media (max-width:640px){
+    .hero{padding:44px 18px 40px;}
+    .module-head{flex-direction:column; gap:6px;}
+    .ref{grid-template-columns:1fr;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Giáo án · Collections Maturity Framework — Bậc 1 / 6</span>
+    <h1>Rules + Roll-rate&nbsp;Reporting</h1>
+    <p class="lede">Tầng nền của toàn bộ collections stack: chưa có model, chỉ có ma trận chuyển bucket và quy tắc điều phối tay — nhưng là nơi định nghĩa "bad", nơi mọi bậc sau kế thừa target và dữ liệu.</p>
+    <div class="hero-meta">
+      <span>THỜI LƯỢNG · <strong>~3–4 giờ tự học</strong></span>
+      <span>YÊU CẦU · <strong>Python, pandas, numpy cơ bản</strong></span>
+      <span>ĐẦU RA · <strong>rule engine + roll-rate matrix chạy được trên sandbox</strong></span>
+    </div>
+
+    <div class="matrix-card">
+      <div class="cap">VÍ DỤ · MA TRẬN CHUYỂN TIẾP 1 KỲ (retail, DPD bucket)</div>
+      <table class="transition">
+        <tr>
+          <th></th><th>Current</th><th>30 DPD</th><th>60 DPD</th><th>90+ DPD</th><th>Write-off</th>
+        </tr>
+        <tr>
+          <td class="rowlabel">Current</td>
+          <td class="c1">0.89</td><td class="c0">0.11</td><td class="c0">0.00</td><td class="c0">0.00</td><td class="c0">0.00</td>
+        </tr>
+        <tr>
+          <td class="rowlabel">30 DPD</td>
+          <td class="c1">0.42</td><td class="c2">0.36</td><td class="c0">0.22</td><td class="c0">0.00</td><td class="c0">0.00</td>
+        </tr>
+        <tr>
+          <td class="rowlabel">60 DPD</td>
+          <td class="c1">0.18</td><td class="c2">0.20</td><td class="c3">0.41</td><td class="c0">0.21</td><td class="c0">0.00</td>
+        </tr>
+        <tr>
+          <td class="rowlabel">90+ DPD</td>
+          <td class="c0">0.06</td><td class="c0">0.09</td><td class="c3">0.15</td><td class="c4">0.55</td><td class="c5">0.15</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toc-wrap">
+  <nav class="toc">
+    <a href="#m0">0 — Đặt bài toán</a>
+    <a href="#m1">1 — Rule engine</a>
+    <a href="#m2">2 — Roll-rate matrix</a>
+    <a href="#m3">3 — Chọn ngưỡng bad</a>
+    <a href="#m4">4 — Write-off</a>
+    <a href="#m5">5 — Bài tập</a>
+    <a href="#refs">Tài liệu</a>
+  </nav>
+</div>
+
+<main>
+
+  <!-- MODULE 0 -->
+  <section class="module" id="m0">
+    <div class="module-head">
+      <span class="module-num">00</span>
+      <h2>Đặt bài toán</h2>
+    </div>
+
+    <p>Bậc 1 giải hai bài toán vận hành song song, dùng dữ liệu khác nhau và phục vụ mục đích khác nhau — nên tách thành hai nhánh ngay từ đầu:</p>
+
+    <table class="data-table">
+      <tr>
+        <th>1a — Rule engine</th>
+        <th>1b — Roll-rate measurement</th>
+      </tr>
+      <tr>
+        <td><strong>Mục đích:</strong> điều phối hành động — ai bị gọi, ai nhận thư, ai chuyển pháp lý</td>
+        <td><strong>Mục đích:</strong> đo dòng chảy danh mục, dự báo tổn thất</td>
+      </tr>
+      <tr>
+        <td><strong>Input:</strong> bucket hiện tại + bảng ngưỡng policy</td>
+        <td><strong>Input:</strong> panel data account–month (bucket, số dư theo kỳ)</td>
+      </tr>
+      <tr>
+        <td><strong>Output:</strong> bảng gán treatment cho từng segment</td>
+        <td><strong>Output:</strong> transition matrix, vintage curve, dự báo tổn thất</td>
+      </tr>
+      <tr>
+        <td><strong>Bản chất:</strong> expert system, không có toán học thống kê</td>
+        <td><strong>Bản chất:</strong> ước lượng MLE của một Markov chain rời rạc</td>
+      </tr>
+    </table>
+
+    <div class="callout">
+      <span class="tag">Vì sao bậc này quan trọng</span>
+      Ngưỡng "bad" được chọn ở bậc này sẽ trở thành <strong>nhãn target</strong> cho behavioral scorecard ở bậc 2, và ma trận chuyển tiếp P(s′|s) chính là hạt giống toán học cho MDP P(s′|s,a) ở bậc 6. Sai ở đây, lỗi lan xuống toàn bộ pipeline phía sau.
+    </div>
+  </section>
+
+  <!-- MODULE 1 -->
+  <section class="module" id="m1">
+    <div class="module-head">
+      <span class="module-num">01</span>
+      <h2>Rule engine</h2>
+    </div>
+    <p class="sub">Điều phối hành động dựa trên ngưỡng tĩnh — không học, chỉ tra bảng.</p>
+
+    <p>Rule engine là một decision table được mã hoá thủ công bởi business/risk/legal. Sức mạnh của nó nằm ở <strong>tính minh bạch và khả năng audit</strong>, không phải độ chính xác thống kê. Mỗi rule là một cặp (điều kiện, hành động), duyệt theo thứ tự ưu tiên.</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>rule_engine.py</span><span>Python 3</span></div>
+      <pre><code><span class="tok-com"># Bảng chính sách: duyệt theo thứ tự, rule đầu tiên khớp sẽ thắng</span>
+<span class="tok-kw">RULES</span> = [
+    <span class="tok-com"># (điều kiện, hành động, mô tả)</span>
+    (<span class="tok-kw">lambda</span> acc: acc[<span class="tok-str">"bucket"</span>] == <span class="tok-num">1</span>,
+        <span class="tok-str">"sms_nhac_no"</span>, <span class="tok-str">"30 DPD: nhắc nợ tự động"</span>),
+
+    (<span class="tok-kw">lambda</span> acc: acc[<span class="tok-str">"bucket"</span>] == <span class="tok-num">2</span>,
+        <span class="tok-str">"goi_dien"</span>, <span class="tok-str">"60 DPD: gọi điện nhắc nợ"</span>),
+
+    (<span class="tok-kw">lambda</span> acc: acc[<span class="tok-str">"bucket"</span>] == <span class="tok-num">3</span> <span class="tok-kw">and</span> acc[<span class="tok-str">"balance"</span>] > <span class="tok-num">500_000_000</span>,
+        <span class="tok-str">"chuyen_phap_ly"</span>, <span class="tok-str">"90+ DPD, dư nợ lớn: pháp lý"</span>),
+
+    (<span class="tok-kw">lambda</span> acc: acc[<span class="tok-str">"bucket"</span>] == <span class="tok-num">3</span>,
+        <span class="tok-str">"goi_dien_uu_tien"</span>, <span class="tok-str">"90+ DPD, dư nợ nhỏ: gọi ưu tiên cao"</span>),
+]
+
+<span class="tok-kw">def</span> <span class="tok-fn">assign_treatment</span>(account: <span class="tok-kw">dict</span>) -> <span class="tok-kw">str</span>:
+    <span class="tok-kw">for</span> condition, action, _ <span class="tok-kw">in</span> RULES:
+        <span class="tok-kw">if</span> condition(account):
+            <span class="tok-kw">return</span> action
+    <span class="tok-kw">return</span> <span class="tok-str">"khong_can_thiep"</span>
+
+<span class="tok-com"># Áp cho cả danh mục</span>
+df[<span class="tok-str">"treatment"</span>] = df.to_dict(<span class="tok-str">"records"</span>)
+df[<span class="tok-str">"treatment"</span>] = [assign_treatment(a) <span class="tok-kw">for</span> a <span class="tok-kw">in</span> df[<span class="tok-str">"treatment"</span>]]</code></pre>
+    </div>
+
+    <div class="callout warn">
+      <span class="tag">Lưu ý khi triển khai thật</span>
+      Rule engine không tối ưu hoá gì — nó chỉ mã hoá lại chính sách sẵn có (thường bắt nguồn từ FFIEC Uniform Retail Credit Classification Policy hoặc quy định nội bộ). Đừng nhầm việc "chạy được code" với việc "rule đó tối ưu" — tối ưu hoá phân bổ nguồn lực chỉ xuất hiện ở bậc 5.
+    </div>
+  </section>
+
+  <!-- MODULE 2 -->
+  <section class="module" id="m2">
+    <div class="module-head">
+      <span class="module-num">02</span>
+      <h2>Roll-rate matrix</h2>
+    </div>
+    <p class="sub">Ước lượng Markov chain rời rạc từ dữ liệu panel — nền tảng toán học duy nhất của bậc 1.</p>
+
+    <p>Ý tưởng: mỗi account tại mỗi kỳ nằm ở một bucket. Ghép bucket(t) với bucket(t+1) của cùng account, đếm tần suất chuyển — đó chính là MLE của ma trận chuyển tiếp Markov, theo đúng công thức gốc trong Cyert, Davidson &amp; Thompson (1962).</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>roll_rate.py</span><span>Python 3 · pandas</span></div>
+      <pre><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+<span class="tok-com"># df: mỗi dòng là (account_id, period, bucket)</span>
+<span class="tok-com"># bucket: 0=current, 1=30dpd, 2=60dpd, 3=90dpd, 4=writeoff</span>
+
+df = df.sort_values([<span class="tok-str">"account_id"</span>, <span class="tok-str">"period"</span>])
+df[<span class="tok-str">"next_bucket"</span>] = df.groupby(<span class="tok-str">"account_id"</span>)[<span class="tok-str">"bucket"</span>].shift(-<span class="tok-num">1</span>)
+pairs = df.dropna(subset=[<span class="tok-str">"next_bucket"</span>])
+
+<span class="tok-com"># Ma trận chuyển tiếp: đếm tần suất, chuẩn hoá theo hàng</span>
+P = pd.crosstab(
+    pairs[<span class="tok-str">"bucket"</span>], pairs[<span class="tok-str">"next_bucket"</span>],
+    normalize=<span class="tok-str">"index"</span>
+)
+<span class="tok-fn">print</span>(P.<span class="tok-fn">round</span>(<span class="tok-num">2</span>))</code></pre>
+    </div>
+
+    <p>Hai vấn đề thường gặp khi triển khai thật:</p>
+    <ul>
+      <li><strong>Non-stationarity</strong> — giả định "P không đổi theo thời gian" thường sai do chu kỳ kinh tế/mùa vụ. Khắc phục bằng exponentially-smoothed transition matrix (Corcoran, 1978) thay vì MLE thô trên toàn bộ lịch sử.</li>
+      <li><strong>Sparse cells ở corporate</strong> — danh mục doanh nghiệp có ít account, các bucket xấu có thể chỉ vài chục quan sát/kỳ → ma trận nhiễu. Với corporate, nên track theo <strong>risk-rating migration</strong> (Pass → Special Mention → Substandard...) thay vì DPD-bucket thuần.</li>
+    </ul>
+
+    <div class="code-block">
+      <div class="code-label"><span>roll_rate.py — smoothing</span><span>Python 3</span></div>
+      <pre><code><span class="tok-com"># Exponential smoothing giữa ma trận kỳ hiện tại và ma trận đã smooth trước đó</span>
+<span class="tok-kw">def</span> <span class="tok-fn">smooth_transition_matrix</span>(P_new, P_prev, alpha=<span class="tok-num">0.3</span>):
+    <span class="tok-str">"""alpha càng nhỏ, ma trận càng ổn định / ít nhạy nhiễu ngắn hạn."""</span>
+    <span class="tok-kw">return</span> alpha * P_new + (<span class="tok-num">1</span> - alpha) * P_prev</code></pre>
+    </div>
+  </section>
+
+  <!-- MODULE 3 -->
+  <section class="module" id="m3">
+    <div class="module-head">
+      <span class="module-num">03</span>
+      <h2>Chọn ngưỡng "bad"</h2>
+    </div>
+    <p class="sub">Từ ma trận chuyển tiếp suy ra điểm gãy — nơi ngưỡng bad nên đặt.</p>
+
+    <p>Hai kỹ thuật dùng chính ma trận vừa xây ở module 2:</p>
+
+    <p><strong>(a) Cure-rate curve.</strong> Với mỗi bucket, lấy xác suất quay lại "current" — chính là cột đầu tiên của P. Vẽ theo bucket, tìm điểm gãy (elbow) nơi cure rate rớt mạnh.</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>bad_threshold.py</span><span>Python 3</span></div>
+      <pre><code>cure_rate = P[<span class="tok-num">0</span>]  <span class="tok-com"># xác suất quay về "current", theo từng bucket xuất phát</span>
+<span class="tok-fn">print</span>(cure_rate)
+<span class="tok-com"># bucket 1 (30dpd): 0.42   ← vẫn dễ cứu</span>
+<span class="tok-com"># bucket 2 (60dpd): 0.18   ← bắt đầu khó</span>
+<span class="tok-com"># bucket 3 (90dpd): 0.06   ← điểm gãy → ứng viên cho ngưỡng "bad"</span></code></pre>
+    </div>
+
+    <p><strong>(b) Ultimate loss probability</strong> qua fundamental matrix của absorbing Markov chain — dùng toàn bộ đường đi dài hạn, không chỉ 1 bước:</p>
+
+    <div class="code-block">
+      <div class="code-label"><span>bad_threshold.py — fundamental matrix</span><span>Python 3 · numpy</span></div>
+      <pre><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+transient  = [<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>]   <span class="tok-com"># current, 30, 60, 90 dpd</span>
+absorbing  = [<span class="tok-num">4</span>]            <span class="tok-com"># write-off</span>
+
+Q = P.loc[transient, transient].values
+R = P.loc[transient, absorbing].values
+
+N = np.linalg.inv(np.eye(<span class="tok-fn">len</span>(transient)) - Q)  <span class="tok-com"># fundamental matrix</span>
+ultimate_loss_prob = N @ R  <span class="tok-com"># xác suất cuối cùng rơi vào write-off, theo bucket xuất phát</span>
+
+<span class="tok-com"># Ngưỡng bad = bucket đầu tiên có ultimate_loss_prob vượt mức chấp nhận (vd 0.5)</span></code></pre>
+    </div>
+
+    <p>Đối chiếu với ngưỡng phổ biến trong ngành:</p>
+
+    <table class="data-table">
+      <tr><th>Ngưỡng</th><th>Ý nghĩa</th><th>Nguồn</th></tr>
+      <tr>
+        <td><span class="badge">90+ DPD</span></td>
+        <td>Rebuttable presumption of default — chuẩn toàn cầu</td>
+        <td>Basel · IFRS 9</td>
+      </tr>
+      <tr>
+        <td><span class="badge">30+ DPD</span></td>
+        <td>Cảnh báo sớm (SICR) — chuyển Stage 2, chưa phải "bad"</td>
+        <td>IFRS 9</td>
+      </tr>
+      <tr>
+        <td><span class="badge">3×30</span></td>
+        <td>3 chu kỳ trễ hạn liên tiếp = 90 ngày — quy ước ngành thẻ/tiêu dùng</td>
+        <td>Thực hành ngành</td>
+      </tr>
+      <tr>
+        <td><span class="badge">Downgrade ≥2 notch</span></td>
+        <td>SICR trigger song song với 30+ DPD</td>
+        <td>Thực hành ngành</td>
+      </tr>
+      <tr>
+        <td><span class="badge">Special Mention → Substandard</span></td>
+        <td>Ngưỡng bad tương đương cho corporate (trục rating, không phải DPD)</td>
+        <td>FFIEC/OCC classification</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- MODULE 4 -->
+  <section class="module" id="m4">
+    <div class="module-head">
+      <span class="module-num">04</span>
+      <h2>Write-off</h2>
+    </div>
+    <p class="sub">Ngưỡng kế toán — khác với ngưỡng rủi ro "bad".</p>
+
+    <p>Write-off (charge-off) là hành động <strong>xoá khoản nợ khỏi bảng cân đối kế toán</strong> vì khả năng thu hồi gần bằng 0 — không phải xoá nghĩa vụ trả nợ của khách hàng. Trong ngôn ngữ Markov chain, đây là một <strong>trạng thái hấp thụ (absorbing state)</strong>: một khi account rơi vào đó, nó không còn di chuyển trong ma trận nữa.</p>
+
+    <table class="data-table">
+      <tr><th>Khái niệm</th><th>Bad / default</th><th>Write-off</th></tr>
+      <tr>
+        <td>Bản chất</td>
+        <td>Ngưỡng <em>rủi ro</em> — nhãn cho modeling</td>
+        <td>Ngưỡng <em>kế toán</em> — bút toán ghi nhận lỗ</td>
+      </tr>
+      <tr>
+        <td>Thời điểm điển hình</td>
+        <td>90 DPD (Basel/IFRS 9)</td>
+        <td>120 ngày (closed-end) / 180 ngày (open-end) — FFIEC</td>
+      </tr>
+      <tr>
+        <td>Sau ngưỡng</td>
+        <td>Vẫn còn cơ hội can thiệp/cứu</td>
+        <td>Chuyển sang recovery/bán nợ cho debt buyer</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- MODULE 5 -->
+  <section class="module" id="m5">
+    <div class="module-head">
+      <span class="module-num">05</span>
+      <h2>Bài tập thực hành</h2>
+    </div>
+    <p class="sub">Mở rộng trực tiếp trên <code>collections_sim_rung1.py</code>.</p>
+
+    <div class="exercise">
+      <span class="exnum">BT 01</span>
+      <p>Từ sandbox hiện có, tính ma trận chuyển tiếp thực nghiệm theo tháng và so sánh với ma trận blend gốc dùng để sinh dữ liệu. Sai lệch lớn nhất nằm ở bucket nào? Vì sao?</p>
+    </div>
+    <div class="exercise">
+      <span class="exnum">BT 02</span>
+      <p>Cài đặt exponential smoothing (alpha=0.3) trên chuỗi ma trận theo tháng. So sánh độ ổn định của ngưỡng bad suy ra từ ma trận smoothed vs. ma trận thô ở một tháng có cú sốc (spike DPD giả lập).</p>
+    </div>
+    <div class="exercise">
+      <span class="exnum">BT 03</span>
+      <p>Tính ultimate loss probability bằng fundamental matrix cho toàn bộ bucket transient. Vẽ đường cong này cạnh cure-rate curve — hai đường có cùng gợi ý ngưỡng bad không?</p>
+    </div>
+    <div class="exercise">
+      <span class="exnum">BT 04</span>
+      <p>Thêm một trục risk-rating (Pass/Special Mention/Substandard/Doubtful/Loss) song song với DPD-bucket vào sandbox, giả lập một sub-population "corporate" với account ít hơn 50 record/kỳ. Quan sát ma trận trở nên nhiễu như thế nào so với sub-population retail.</p>
+    </div>
+  </section>
+
+  <!-- REFS -->
+  <section class="module" id="refs">
+    <div class="module-head">
+      <span class="module-num">·</span>
+      <h2>Tài liệu tham khảo</h2>
+    </div>
+
+    <div class="ref">
+      <span class="kind">Paper gốc</span>
+      <div>
+        <div class="title">Cyert, Davidson &amp; Thompson (1962)</div>
+        <div class="meta">"Estimation of the Allowance for Doubtful Accounts by Markov Chains" — Management Science 8(3). Nguồn gốc của toàn bộ dòng roll-rate/transition-matrix trong ngành.</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind">Paper</span>
+      <div>
+        <div class="title">Grimshaw &amp; Alexander (2011)</div>
+        <div class="meta">"Markov chain models for delinquency: Transition matrix estimation and forecasting" — Applied Stochastic Models in Business and Industry. Bản viết lại hiện đại, dễ đọc hơn bản gốc 1962.</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind">Paper</span>
+      <div>
+        <div class="title">Corcoran (1978)</div>
+        <div class="meta">"The use of exponentially smoothed transition matrices to improve forecasting of cash flows from accounts receivable" — Management Science 24(7).</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind blog">Blog</span>
+      <div>
+        <div class="title">ListenData — Roll Rate Analysis</div>
+        <div class="meta">Ví dụ số cụ thể, thực hành nhất — build transition matrix và nhân ma trận với vector số dư để dự báo.</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind blog">Blog</span>
+      <div>
+        <div class="title">RiskSpan — Choosing a CECL Methodology</div>
+        <div class="meta">Góc nhìn practitioner: roll-rate theo delinquency vs. theo risk-grade, và khi nào chọn cách nào.</div>
+      </div>
+    </div>
+    <div class="ref">
+      <span class="kind blog">Blog</span>
+      <div>
+        <div class="title">Abrigo — Prospective CECL Methodologies: Transition Matrix</div>
+        <div class="meta">Quan trọng nhất cho corporate: ma trận chuyển tiếp theo risk rating thay vì DPD.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  GIÁO ÁN COLLECTIONS MATURITY FRAMEWORK — BẬC 1/6 · RULES + ROLL-RATE REPORTING
+</footer>
+
+</body>
+</html>

@@ -1,204 +1,208 @@
-# Tier 1: Collections Maturity Framework — Rule Engine
+# Collections Maturity Framework
 
-## Tổng quan
+Framework phát triển khả năng quản lý rủi ro collections theo 6 bậc thang (tiers),
+từ rule-based đơn giản đến tối ưu tuần tự dựa trên reinforcement learning.
 
-Repo này triển khai **bậc 1a (Tier 1)** của framework quản lý collections maturity.
-Mục tiêu: phân loại và gán chiến lược xử lý cho từng khoản nợ dựa trên nhiều chiều
-dữ liệu, **không chỉ dựa vào DPD bucket**.
+## Tổng quan 6 Tier
 
-## Cấu trúc dự án
+| Tier | Tên | Trạng thái | Mô tả |
+|------|-----|-----------|-------|
+| **1** | Rules + Roll-rate | Đã implement | Phân loại dựa trên luật (rule-based), ma trận chuyển tiếp Markov, chọn ngưỡng bad |
+| **2** | Behavioral Scorecard | Đã implement | Xây dựng scorecard từ dữ liệu hành vi khách hàng (WoE, IV, logistic regression) |
+| **3** | Champion/Challenger | *(đang phát triển)* | Thử nghiệm so sánh các chiến lược (A/B testing chiến lược collections) |
+| **4** | Uplift / CATE | *(đang phát triển)* | Ước lượng hiệu quả điều trị (Conditional Average Treatment Effect) để cá thể hóa chiến lược |
+| **5** | Tối ưu dưới ràng buộc | *(đang phát triển)* | Phân bổ nguồn lực collections tối ưu theo ràng buộc budget, nhân sự, SLA |
+| **6** | Tuần tự (MDP, RL) | *(đang phát triển)* | Dynamic collectability — tối ưu chính sách collections theo thời gian qua Markov Decision Process và Reinforcement Learning |
 
+---
+
+## Tier 1: Rules + Roll-rate
+
+### Mục tiêu
+Phân loại và gán chiến lược xử lý cho từng khoản nợ dựa trên nhiều chiều dữ liệu,
+**không chỉ dựa vào DPD bucket**. Kết hợp với mô hình roll-rate Markov để dự báo
+migration giữa các trạng thái DPD.
+
+### Cấu trúc
 ```
 tier1-rules-rollrate/
-├── rule_engine.py      # Core engine (dataclass Account, Rule, assign_treatment)
-├── mock_data.py        # Dữ liệu edge-case + generator portfolio ngẫu nhiên
-└── test_rule_engine.py # pytest suite
+├── rule_engine.py          # Core engine (Account, Rule, assign_treatment)
+├── mock_data.py            # Dữ liệu edge-case + generator portfolio
+├── test_rule_engine.py     # pytest suite
+└── bad_threshold_exercises.ipynb  # Bài tập: ma trận Markov, MLE, cure-rate, fundamental matrix
 ```
 
-## Nội dung cốt lõi của Tier 1
+### Nội dung chính
 
-Tier 1 là bước đầu tiên, tập trung vào **logic phân loại dựa trên luật (rule-based)**.
-Các yếu tố được cân nhắc ngoài DPD bucket:
+**1. Rule Engine**
+- **Compliance Override** (tuyệt đối): Bankruptcy, hardship
+- **Retail Rules**: VIP soft-touch, PTP broken escalate, no-RPC switch channel, unsecured legal, secured repossession
+- **Corporate Rules**: Covenant breach early warning, rating downgrade watch, corporate default legal
 
-- **Compliance/Hardship** (tuyệt đối, override mọi thứ)
-- **Tài sản đảm bảo** (secured/unsecured) — ảnh hưởng đến chiến lược thu hồi
-- **Promise-to-Pay (PTP)** — lịch sử hứa trả
-- **Trạng thái liên hệ (RPC)** — đã tiếp cận đúng người chưa
-- **Phân khúc quan hệ** (VIP) — giữ quan hệ hay thu hồi nhanh
-- **Riêng Corporate**: covenant breach, rating downgrade nội bộ
+**2. Roll-rate Matrix & Markov Chain**
+- Sinh dữ liệu panel giả lập theo Markov chain
+- MLE ước lượng ma trận chuyển tiếp: `p_ij_hat = n_ij / n_i`
+- Fundamental matrix `N = (I - Q)^-1` cho ultimate loss probability
+
+**3. Chọn ngưỡng bad**
+- **Cure-rate curve**: xác suất quay về Current trong 1 bước
+- **Ultimate-loss probability**: qua fundamental matrix (rigorous hơn cure-rate 1-bước)
+
+**4. Bài tập (BT01–BT04)**
+- BT01: So sánh ma trận ước lượng vs ma trận gốc — chứng minh sparse data làm nhiễu MLE
+- BT02: Exponential smoothing (`alpha=0.3`) khi có cú sốc (shock window)
+- BT03: Cure-rate vs ultimate-loss curve — chọn ngưỡng bad
+- BT04: Sparse data ở sub-population corporate (<50 record/kỳ)
+
+**5. Dự báo Portfolio**
+`v_{t+1} = v_t @ P` — dự báo phân bố portfolio bước tiếp theo.
+
+### Chạy Tier 1
+```bash
+pip install -e .
+pytest tier1-rules-rollrate/test_rule_engine.py -v
+```
 
 ---
 
-## Phần cần chú ý nhất: Các nhóm RULE
+## Tier 2: Behavioral Scorecard
 
-### 1. Compliance Override — TUYỆT ĐỐI, KHÔNG OVERRIDE ĐƯỢC
+### Mục tiêu
+Xây dựng **Behavioral Scorecard** — mô hình đánh giá rủi ro dựa trên hành vi
+quan sát được của khách hàng hiện tại (đang trong vòng đời tài khoản),
+khác với Application Scorecard dùng thông tin đăng ký.
 
+| Khía cạnh | Application | Behavioral |
+|-----------|-------------|------------|
+| Dữ liệu | Thông tin đăng ký, bureau | Hành vi sử dụng tài khoản |
+| Thời điểm | Trước khi cấp tín dụng | Trong vòng đời tài khoản |
+| Mục đích | Quyết định cấp/chốt | Quản lý rủi ro, giới hạn, thu hồi |
+| Cập nhật | Ít thường xuyên | Thường xuyên (hàng tháng) |
+
+### Cấu trúc
+```
+tier2-scorecard/
+├── requirements.txt        # Dependencies: numpy, pandas, sklearn, optbinning, matplotlib, seaborn
+├── behavioral_scorecard.py   # Notebook-style script (.py với cell markers)
+├── behavioral_scorecard.ipynb # (sau khi convert)
+└── convert_to_ipynb.py     # Chuyển .py sang .ipynb
+```
+
+### Nội dung chính
+
+**1. Sinh dữ liệu giả lập**
+Portfolio 12,000 account với latent risk factor ~ N(0,1) tạo tương quan tự nhiên
+cho các biến hành vi:
+- `tenure_months`: Thời gian quan hệ
+- `util_ratio`: Tỷ lệ sử dụng hạn mức
+- `num_delq_30_60` / `num_delq_90plus`: Số lần quá hạn
+- `max_delq_12m`: Mức quá hạn tối đa 12 tháng
+- `avg_payment_ratio`: Tỷ lệ thanh toán / tối thiểu
+- `num_inquiries_6m`: Kiểm tra tín dụng
+- `dti`: Debt-to-income
+- `income_annual`: Thu nhập hàng năm
+
+**2. Feature Engineering**
+Tạo biến phái sinh: `high_util_flag`, `low_payment_flag`, `severe_delq_flag`,
+`any_delq_flag`, `tenure_years`, `log_income`.
+
+**3. Optimal Binning & WoE/IV**
+- `optbinning.OptimalBinning`: Phân nhóm tối ưu (solver=cp) cho từng biến
+- `optbinning.BinningProcess`: Xử lý hàng loạt features
+- Weight of Evidence (WoE): `ln(G_i/G_total / B_i/B_total)`
+- Information Value (IV): Đánh giá sức mạnh dự báo từng feature
+
+**4. Feature Selection**
+- Lọc theo IV threshold (`>= 0.02`)
+- Kiểm tra multicollinearity qua correlation matrix (flag |corr| > 0.8)
+
+**5. Pipeline đã implement**
 ```python
-def compliance_override(acc: Account) -> Optional[str]:
-    if acc.bankruptcy_flag:
-        return "dung_moi_lien_he_ngoai_toa_an"
-    if acc.hardship_flag:
-        return "chuyen_chuong_trinh_ho_tro"
+# Mock data -> Feature engineering -> Binning -> WoE transform -> Feature selection
+# (Score scaling PDO 300-850, discrimination metrics, calibration — đang phát triển)
 ```
 
-**Điểm chú ý quan trọng nhất:**
-
-- Đây là **lớp ưu tiên cao nhất**, luôn được kiểm tra đầu tiên trong `assign_treatment()`
-- Không rule nào — dù segment, priority hay business logic — có thể vượt qua lớp này
-- Khi thêm flag mới (ví dụ: tử vong, fraud, phas tạm), cần đặt vào đây
-- **Trong thực tế:** Nếu hệ thống production quên kiểm tra `bankruptcy_flag`, có thể dẫn đến liên hệ khách hàng đang trong thủ tục phá sản → vi phạm pháp lý nghiêm trọng
-
----
-
-### 2. Retail Rules
-
-| Priority | Tên Rule | Điều kiện | Action | Ý nghĩa |
-|----------|----------|-----------|--------|---------|
-| **5** | `vip_soft_touch` | `is_vip=True && bucket<=2` | `lien_he_qua_relationship_manager` | VIP chưa quá xấu → giữ quan hệ qua RM |
-| **10** | `ptp_broken_escalate` | `ptp_broken=True && bucket>=2` | `goi_dien_uu_tien_cao` | Vỡ hẹn + 60+ DPD → escalate nhanh hơn |
-| **20** | `no_rpc_switch_channel` | `bucket>=1 && !rpc && attempts>=3` | `chuyen_kenh_sms_email` | Gọi 3 lần không tiếp cận được → đổi kênh |
-| **30** | `unsecured_high_balance_legal` | `bucket==3 && !secured && balance>300M` | `chuyen_phap_ly` | Không tài sản + 90+ DPD + dư nợ lớn → pháp lý |
-| **31** | `secured_bucket3_repossession_review` | `bucket==3 && secured` | `xem_xet_thu_hoi_tai_san` | Có tài sản đảm bảo → thu hồi tài sản trước pháp lý |
-| **90** | `standard_bucket1` | `bucket==1` | `sms_nhac_no` | Fallback 30 DPD |
-| **91** | `standard_bucket2` | `bucket==2` | `goi_dien` | Fallback 60 DPD |
-
-#### Điểm chú ý cực kỳ quan trọng trong Retail:
-
-**A. VIP ưu tiên cao hơn cả PTP vỡ hẹn (Priority 5 vs 10)**
-- Một khách VIP dù đã vỡ hẹn (ptp_broken=True, bucket=2) vẫn được xử lý qua **Relationship Manager** thay vì call-center escalate
-- Điều này phản ánh **giá trị quan hệ lâu dài > rủi ro ngắn hạn**
-- Nếu đảo ngược ưu tiên, có thể mất khách VIP vĩnh viễn chỉ vì một lần vỡ hẹn
-
-**B. Tại sao Unsecured Legal (30) cao hơn Secured Repossession (31)?**
-- Logic: **rủi ro mất vốn > rủi ro thiếu tài sản**
-- Không có tài sản đảm bảo → khả năng thu hồi thấp → phải chuyển pháp lý ngay
-- Có tài sản → còn cơ hội thu hồi tài sản, không cần pháp lý ngay lập tức
-- **Khoảng cách priority chỉ 1 điểm**: thể hiện ưu tiên sát sao, nhưng unsecured vẫn cao hơn
-
-**C. No RPC Switch Channel yêu cầu cả 3 điều kiện đồng thời**
-- `bucket >= 1` (không áp dụng cho current)
-- `not right_party_contact` (chưa tiếp cận đúng người)
-- `contact_attempts >= 3` (đã thử ít nhất 3 lần)
-- Thiếu một trong ba → rule không khớp, tiếp tục xuống priority thấp hơn
-
----
-
-### 3. Corporate Rules
-
-| Priority | Tên Rule | Điều kiện | Action | Ý nghĩa |
-|----------|----------|-----------|--------|---------|
-| **10** | `covenant_breach_early_warning` | `covenant_breach=True && bucket==0` | `canh_bao_som_relationship_manager` | Vi phạm covenant dù chưa trễ hạn |
-| **15** | `rating_downgrade_watch` | `rating_downgrade_notch>=2` | `dua_vao_danh_sach_theo_doi_dac_biet` | Hạ rating >=2 notch → Special Mention |
-| **30** | `corporate_bucket_default_legal` | `bucket==3` | `chuyen_workout_phap_ly` | 90+ DPD → workout/legal |
-| **90** | `corporate_standard` | `bucket>=1` | `lam_viec_voi_relationship_manager` | Fallback: mọi delinquency đều qua RM |
-
-#### Điểm chú ý cực kỳ quan trọng trong Corporate:
-
-**A. Covenant breach kích hoạt ngay cả khi bucket=0 (chưa trễ hạn)**
-- Đây là điểm **cốt lõi của risk-based approach**: rủi ro tiềm ẩn có thể xuất hiện trước khi DPD phản ánh
-- Nếu chỉ dựa vào DPD, doanh nghiệp vi phạm covenant nhưng vẫn trả đúng hạn sẽ bị bỏ sót
-- **Trong thực tế:** Covenant breach thường là dấu hiệu sớm của khủng hoảng tài chính
-
-**B. Rating downgrade không liên quan đến DPD bucket**
-- Hạ rating nội bộ >=2 notch → vào danh sách theo dõi đặc biệt, **dù đang current**
-- Phản ánh: risk rating nội bộ có tín hiệu sớm hơn DPD
-- Không có `bucket==0` trong điều kiện → hoạt động với mọi DPD
-
-**C. Không có rule fallback cho corporate bucket=0**
-- Corporate current (bucket 0) và không có covenant breach hoặc downgrade → `"khong_can_thiep"`
-- Điều này đúng: doanh nghiệp đang trả đúng hạn không cần collections
-
----
-
-### 4. Cách Rule Engine Hoạt Động ( assign_treatment )
-
-```python
-def assign_treatment(acc: Account) -> tuple[str, str]:
-    # Bước 1: Kiểm tra compliance override (tuyệt đối)
-    override = compliance_override(acc)
-    if override:
-        return override, "compliance_override"
-
-    # Bước 2: Chọn ruleset theo segment
-    ruleset = CORPORATE_RULES if acc.segment == Segment.CORPORATE else RETAIL_RULES
-
-    # Bước 3: Duyệt theo priority tăng dần, lấy rule đầu tiên match
-    for rule in sorted(ruleset, key=lambda r: r.priority):
-        if rule.condition(acc):
-            return rule.action, rule.name
-
-    # Bước 4: Không rule nào match
-    return "khong_can_thiep", "no_match"
+### Chạy Tier 2
+```bash
+cd tier2-scorecard
+pip install -r requirements.txt
+jupyter notebook
 ```
 
-**Điểm chú ý kiến trúc:**
-
-- **First-match wins**: Rule được sắp xếp theo priority, lấy rule đầu tiên có condition đúng
-- Không phải "tất cả rule match" mà là "rule quan trọng nhất match"
-- Điều này giống pattern **decision table / rule chain** trong Drools / Business Rules Engines
-- Ưu điểm: dễ hiểu, dễ debug, dễ thêm rule mới bằng cách chèn vào đúng vị trí priority
+Hoặc tạo kernel riêng:
+```bash
+python -m ipykernel install --user --name tier2-scorecard --display-name "Python (tier2-scorecard)"
+```
 
 ---
 
-## Chạy dự án với `uv` (được khuyến nghị)
+## Tier 3: Champion / Challenger
 
-### Bước 1: Cài đặt môi trường
+*(Đang phát triển)*
+
+So sánh hiệu quả các chiến lược collections qua thử nghiệm song song:
+- Champion: Chiến lược hiện tại (baseline)
+- Challenger: Chiến lược mới cần thử nghiệm
+
+Phương pháp: A/B testing hoặc multi-armed bandit với metrics về
+cure rate, cost-per-dollar-collected, và customer experience.
+
+---
+
+## Tier 4: Uplift / CATE (Conditional Average Treatment Effect)
+
+*(Đang phát triển)*
+
+Không phải mọi khách hàng đều phản ứng như nhau với cùng một chiến lược collections.
+Tier này ước lượng hiệu quả điều trị (treatment effect) theo từng cá nhân
+dựa trên meta-learners (S-learner, T-learner, X-learner) để cá thể hóa chiến lược.
+
+---
+
+## Tier 5: Tối ưu dưới ràng buộc (Constrained Optimization)
+
+*(Đang phát triển)*
+
+Phân bổ nguồn lực collections (thời gian agent, chi phí, số lượng cuộc gọi SMS)
+tối ưu theo ràng buộc budget, nhân sự, và SLA.
+
+Công cụ: Linear/Integer programming (scipy.optimize, cvxpy, or-tools)
+để giải bài toán phân bổ tối đa hóa tổng thu hồi dưới ràng buộc.
+
+---
+
+## Tier 6: Tuần tự — MDP & Reinforcement Learning
+
+*(Đang phát triển)*
+
+Tối ưu chính sách collections theo thời gian qua **Markov Decision Process (MDP)**
+và **Reinforcement Learning** (dynamic programming, Q-learning, policy gradient).
+
+Mục tiêu: Tìm chiến lược *tối ưu tuần tự* thay vì quyết định tĩnh tại một thời điểm,
+cân bằng giữa thu hồi ngay và duy trì quan hệ khách hàng dài hạn.
+
+---
+
+## Setup môi trường
+
+Dùng virtual environment riêng cho từng tier (khuyến nghị):
 
 ```bash
-uv venv                           # Tạo .venv
-uv pip install pytest             # Cài pytest để test
-```
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
 
-Hoặc dùng `pyproject.toml`:
+# Tier 1
+pip install -e ".[test]"
 
-```bash
-uv sync --extra test              # Cài tất cả dev dependencies
-```
-
-### Bước 2: Chạy tests
-
-```bash
-uv run pytest                     # Chạy tất cả tests
-uv run pytest -v                  # Chi tiết từng test case
-uv run pytest --tb=short          # Traceback ngắn gọn
-```
-
-### Bước 3: Chạy demo
-
-```bash
-uv run python tier1-rules-rollrate/rule_engine.py
-uv run python tier1-rules-rollrate/mock_data.py
-```
-
-### Bước 4: Sinh portfolio ngẫu nhiên để phân tích
-
-```python
-uv run python -c "
-from tier1_rules_rollrate.mock_data import generate_portfolio, export_portfolio_csv
-portfolio = generate_portfolio(n=500, seed=42)
-export_portfolio_csv(portfolio, 'mock_portfolio.csv')
-print(f'Generated {len(portfolio)} accounts')
-"
+# Tier 2
+cd tier2-scorecard && pip install -r requirements.txt
 ```
 
 ---
 
-## Giải thích Test Suite
+## Tiêu chuẩn Code Quality
 
-File `test_rule_engine.py` kiểm tra đầy đủ:
-
-1. **Compliance override**: bankruptcy và hardship luôn thắng
-2. **Tất cả edge-case accounts** trong `mock_data.py`
-3. **Priority ordering**: VIP thắng PTP broken, unsecured legal thắng secured repossession
-4. **Corporate early warning**: covenant breach kích hoạt ở bucket 0, downgrade không phụ thuộc DPD
-5. **Fallback**: bucket 0 không có rule → `"khong_can_thiep"`
-
----
-
-## Hướng phát triển lên Tier 2+
-
-Tier này chỉ dùng **rule-based static** (hard-coded priorities). Các tier tiếp theo có thể:
-
-- **Tier 2**: Machine learning — dự đoán xác suất hồi phục, gán chiến lược dựa trên expected value
-- **Tier 3**: Multi-armed bandit — thử nghiệm chiến lược động, tối ưu phân bổ nguồn lực
-- **Tier 4**: Simulation + optimization — mô phỏng toàn bộ portfolio, tối ưu theo tổng portfolio value
+- `pytest` cho tất cả tier
+- Phân biệt rõ: rule-based (Tier 1) vs model-based (Tier 2+)
+- Tất cả notebooks đều có markdown giải thích kèm công thức toán học
+- Kiểm tra type hints và docstrings cho module Python
